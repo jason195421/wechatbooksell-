@@ -1,0 +1,11 @@
+{
+  "pages": ["pages/index/index"],
+  "window": {
+    "navigationBarTitleText": "校园书集",
+    "navigationBarBackgroundColor": "#f8f6f0",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f8f6f0"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}
