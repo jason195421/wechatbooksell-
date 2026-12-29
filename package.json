@@ -1,0 +1,9 @@
+{
+  "name": "campus-book-trade",
+  "version": "1.0.0",
+  "private": true,
+  "description": "校园二手教材交易小程序 Web 原型",
+  "scripts": {
+    "start": "python -m http.server 5173"
+  }
+}

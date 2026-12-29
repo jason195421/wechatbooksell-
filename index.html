@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#f7f4ee" />
+  <title>校园书集 · 二手教材交易</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Serif+SC:wght@500;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-mark"><span>书</span><div><strong>校园书集</strong><small>把知识传下去</small></div></div>
+      <button class="icon-button" id="notifyBtn" aria-label="消息"><span class="notify-dot"></span>◌</button>
+    </header>
+
+    <main>
+      <section class="hero-section">
+        <div class="eyebrow">CAMPUS MARKET · 2026 SPRING</div>
+        <h1>让每一本书<br><em>继续发光。</em></h1>
+        <p>校内流转教材，省一点，也让下一位同学多一份从容。</p>
+        <div class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="搜索书名、ISBN 或课程名" /><kbd>⌘ K</kbd></div>
+      </section>
+
+      <section class="category-section">
+        <div class="section-heading"><h2>浏览分类</h2><button id="allCategoryBtn">全部 <span>→</span></button></div>
+        <div class="category-list" id="categoryList"></div>
+      </section>
+
+      <section class="feature-section">
+        <div class="section-heading"><div><span class="section-kicker">本周精选</span><h2>同学们都在看</h2></div><button id="viewAllBtn">查看全部 <span>→</span></button></div>
+        <div class="book-grid" id="bookGrid"></div>
+        <div class="empty-state" id="emptyState" hidden><div>⌂</div><h3>没有找到这本书</h3><p>换个关键词试试，或者发布一本你想卖的教材。</p><button class="outline-button" id="publishEmptyBtn">发布教材</button></div>
+      </section>
+
+      <section class="sell-banner">
+        <div><span class="section-kicker">旧书换新主人</span><h2>毕业季，别让书<br>留在角落里。</h2><p>拍照上传，3 分钟发布你的教材。</p></div>
+        <button id="publishBtn" class="light-button">＋ 发布教材</button>
+        <div class="banner-shape shape-one"></div><div class="banner-shape shape-two"></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="home"><span>⌂</span><small>首页</small></button>
+      <button class="nav-item" data-tab="orders"><span>▤</span><small>订单</small></button>
+      <button class="nav-item sell-nav" id="sellNav"><span>＋</span></button>
+      <button class="nav-item" data-tab="favorites"><span>♡</span><small>收藏</small></button>
+      <button class="nav-item" data-tab="profile"><span>◉</span><small>我的</small></button>
+    </nav>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" hidden></div>
+  <section class="modal" id="detailModal" hidden aria-modal="true" role="dialog"></section>
+  <section class="modal checkout-modal" id="checkoutModal" hidden aria-modal="true" role="dialog"></section>
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
