@@ -108,11 +108,11 @@ npm run d1:init
 
 在 Cloudflare Pages 的项目设置中配置以下变量。`WX_APP_SECRET` 和 `WX_PAY_PRIVATE_KEY` 使用 Secrets 保存：
 
-- `WX_APPID`
-- `WX_APP_SECRET`
+- `WX_APPID=wx28913d7c7bcfc3e7`
+- `WX_APP_SECRET`，作为 Cloudflare Secret 保存
 - `WX_LOGIN_MOCK=false`
 - `DEFAULT_SCHOOL`
-- `PUBLIC_API_BASE_URL=https://你的项目.pages.dev`
+- `PUBLIC_API_BASE_URL=https://wechatbooksell.pages.dev`
 - `WECHAT_PAY_ENABLED=true`
 - `WX_PAY_MCHID`
 - `WX_PAY_SERIAL_NO`
@@ -128,6 +128,6 @@ npm run d1:init
 npm run pages:deploy
 ```
 
-小程序中的 `apiBaseUrl` 改成 Pages 域名，并将 `useMockLogin`、`useMockPublish` 改为 `false`。同时在微信公众平台把 Pages 域名加入 `request 合法域名` 和 `uploadFile 合法域名`。上传图片会调用 `/api/uploads`，文件存入 R2，教材发布接口只保存图片 URL。教材接口为 `GET /api/books` 和 `POST /api/books`。
+小程序已连接到 `https://wechatbooksell.pages.dev`，并通过 `/api/auth/wechat-login`、`/api/books`、`/api/uploads`、`/api/orders` 调用服务端。需要在微信公众平台将此域名加入 `request 合法域名`、`uploadFile 合法域名` 和 `downloadFile 合法域名`。上传图片调用 `/api/uploads` 并存入 R2，教材数据由 `GET /api/books` 和 `POST /api/books` 读写。
 
 支付接口已经接入微信支付 V3 的签名下单流程。正式启用前还需要配置 `WECHAT_PAY_ENABLED=true`、商户号、商户 API 证书序列号、商户私钥和支付回调地址。没有这些配置时，接口会返回明确的配置错误，客户端仍可使用模拟支付。

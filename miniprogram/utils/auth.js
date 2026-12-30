@@ -9,7 +9,8 @@ function requestWechatSession({ code, userInfo }) {
         if (res.statusCode >= 200 && res.statusCode < 300 && res.data && res.data.token) {
           resolve(res.data);
         } else {
-          reject(new Error('登录接口返回数据不完整'));
+          const message = res.data && res.data.message;
+          reject(new Error(message || `登录接口请求失败（${res.statusCode}）`));
         }
       },
       fail: reject

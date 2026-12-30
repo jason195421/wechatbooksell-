@@ -18,6 +18,27 @@ Page({
   },
   onShow() { this.syncLoginState(); this.loadRemoteBooks(); },
   syncLoginState() { const app = getApp(); this.setData({ loggedIn: !!app.globalData.sessionToken, userProfile: app.globalData.userProfile || null }); },
+  login() {
+    if (this.data.loggedIn) {
+      wx.showToast({ title: '你已登录', icon: 'none' });
+      return;
+    }
+    wx.showLoading({ title: '微信登录中' });
+    loginWithWechat().then(session => {
+      saveSession(session);
+      wx.hideLoading();
+      this.syncLoginState();
+      this.loadRemoteBooks();
+      wx.showToast({ title: '登录成功', icon: 'success' });
+    }).catch(error => {
+      wx.hideLoading();
+      wx.showModal({
+        title: '登录失败',
+        content: error.message || '暂时无法连接登录服务，请稍后重试',
+        showCancel: false
+      });
+    });
+  },
   loadRemoteBooks() {
     const app = getApp();
     if (!app.globalData.apiBaseUrl || app.globalData.apiBaseUrl.includes('your-api.example.com')) return;
@@ -56,8 +77,12 @@ Page({
     return new Promise((resolve, reject) => {
       wx.request({
         url: `${getApp().globalData.apiBaseUrl}/api/orders`, method: 'POST',
+        header: { Authorization: `Bearer ${getApp().globalData.sessionToken}` },
         data: { bookId: book.id, amount: book.price, delivery: 'campus_pickup' },
-        success: res => res.data && res.data.payment ? resolve(res.data) : reject(new Error('支付参数缺失')),
+        success: res => {
+          if (res.statusCode >= 200 && res.statusCode < 300 && res.data && res.data.payment) resolve(res.data);
+          else reject(new Error((res.data && res.data.message) || '支付参数缺失'));
+        },
         fail: reject
       });
     });
@@ -70,7 +95,7 @@ Page({
       return new Promise((resolve, reject) => {
         wx.requestPayment({ ...order.payment, success: resolve, fail: reject });
       });
-    }).then(order => { wx.hideLoading(); this.setData({ modal: 'success', orderNo: order.orderId || `SJ${Date.now().toString().slice(-8)}` }); }).catch(() => { wx.hideLoading(); wx.showModal({ title: '支付未完成', content: '订单将为你保留 15 分钟，请稍后重试', showCancel: false }); });
+    }).then(order => { wx.hideLoading(); this.setData({ modal: 'success', orderNo: order.orderId || `SJ${Date.now().toString().slice(-8)}` }); }).catch(error => { wx.hideLoading(); wx.showModal({ title: '支付未完成', content: error.message || '请检查微信支付服务配置后重试', showCancel: false }); });
   },
   openPublish() {
     this.setData({
