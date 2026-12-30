@@ -1,4 +1,9 @@
 {
-  "description": "校园二手教材交易小程序原生版本",
-  "packOptions": { "ignore": [] }
+  "desc": "校园书集页面索引配置",
+  "rules": [
+    {
+      "action": "allow",
+      "page": "*"
+    }
+  ]
 }

@@ -1,0 +1,138 @@
+name: Build and deploy Campus Books
+
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      run_d1_migration:
+        description: Deploy db/schema.sql to the remote D1 database
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  deployments: write
+
+concurrency:
+  group: campus-books-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '22'
+  CLOUDFLARE_PAGES_PROJECT: campus-books-pages
+
+jobs:
+  validate:
+    name: Validate project
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund --package-lock=false
+
+      - name: Check JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check app.js
+          node --check miniprogram/app.js
+          node --check pages/index/index.js
+          node --check miniprogram/pages/index/index.js
+          node --check utils/auth.js
+          node --check miniprogram/utils/auth.js
+          node --check server/index.js
+
+      - name: Check Pages Functions syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '{"type":"module"}\n' > functions/package.json
+          cleanup() { rm -f functions/package.json; }
+          trap cleanup EXIT
+          while IFS= read -r -d '' file; do
+            node --check "$file"
+          done < <(find functions -type f -name '*.js' -print0)
+
+      - name: Check JSON configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require('fs');
+          const files = [
+            'app.json',
+            'miniprogram/app.json',
+            'sitemap.json',
+            'miniprogram/sitemap.json',
+            'project.config.json',
+            'package.json',
+            '_routes.json'
+          ];
+          for (const file of files) {
+            JSON.parse(fs.readFileSync(file, 'utf8'));
+            console.log(`Valid JSON: ${file}`);
+          }
+          NODE
+
+      - name: Check mirrored mini program files
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmp pages/index/index.js miniprogram/pages/index/index.js
+          cmp pages/index/index.wxml miniprogram/pages/index/index.wxml
+          cmp pages/index/index.wxss miniprogram/pages/index/index.wxss
+          cmp app.js miniprogram/app.js
+          cmp app.json miniprogram/app.json
+          cmp app.wxss miniprogram/app.wxss
+
+      - name: Check Git diff whitespace
+        run: git diff --check
+
+  deploy:
+    name: Deploy to Cloudflare Pages
+    needs: validate
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main'
+      || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Deploy Pages site
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+          wranglerVersion: '4'
+          command: >-
+            pages deploy .
+            --project-name=${{ env.CLOUDFLARE_PAGES_PROJECT }}
+            --branch=main
+            --commit-hash=${{ github.sha }}
+
+      - name: Apply D1 schema when requested
+        if: >-
+          github.event_name == 'workflow_dispatch'
+          && inputs.run_d1_migration == true
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: '4'
+          command: d1 execute campus-books --remote --file=./db/schema.sql
+

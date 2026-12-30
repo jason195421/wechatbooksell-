@@ -4,6 +4,10 @@
   "private": true,
   "description": "校园二手教材交易小程序 Web 原型",
   "scripts": {
-    "start": "python -m http.server 5173"
+    "start": "python -m http.server 5173",
+    "server": "node server/index.js",
+    "pages:dev": "npx wrangler pages dev .",
+    "pages:deploy": "npx wrangler pages deploy . --project-name campus-books-pages",
+    "d1:init": "npx wrangler d1 execute campus-books --remote --file=./db/schema.sql"
   }
 }
