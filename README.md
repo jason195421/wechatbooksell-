@@ -83,6 +83,10 @@ npm run server
 
 点击首页的“发布教材”或底部加号，填写照片、书名、课程版本、分类、成色、价格、取货地点和备注。开发模式默认 `useMockPublish: true`，提交后会立即把新教材插入首页并保存到本地缓存，重启开发者工具仍可看到。接入服务端后改为 `false`，页面会带着登录 token 调用 `POST /api/books`，服务端会校验书名、价格和登录状态，并提供 `GET /api/books` 查询已发布教材。真实上线时还需要把小程序临时图片路径替换为对象存储图片 URL。
 
+## GitHub Actions 构建与 Cloudflare 部署
+
+GitHub Actions 会在分支推送和 Pull Request 时检查 JavaScript、JSON 配置和小程序镜像文件。当前仓库已连接到 Cloudflare Pages 项目 `wechatbooksell`，推送到 `main` 后由 Cloudflare Pages Git 集成自动发布，因此 Actions 不需要 Cloudflare API Token。可以在 GitHub 仓库的 Actions 页面查看校验结果，在 Cloudflare Pages 项目中查看部署结果。
+
 ## Cloudflare Pages 后端部署
 
 已新增 Cloudflare Pages Functions 后端结构，API 路由位于 `functions/api/`。项目默认使用内存回退，方便本地预览。生产环境请绑定 Cloudflare D1 保存用户、教材和订单，并绑定 R2 保存教材图片。
@@ -91,7 +95,7 @@ npm run server
 
 ```powershell
 npx wrangler login
-npx wrangler pages project create campus-books-pages
+npx wrangler pages project create wechatbooksell
 npx wrangler d1 create campus-books
 npx wrangler r2 bucket create campus-books-images
 ```

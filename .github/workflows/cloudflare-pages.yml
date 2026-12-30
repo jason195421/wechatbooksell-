@@ -1,4 +1,4 @@
-name: Build and deploy Campus Books
+name: Build Campus Books
 
 on:
   push:
@@ -6,16 +6,9 @@ on:
       - '**'
   pull_request:
   workflow_dispatch:
-    inputs:
-      run_d1_migration:
-        description: Deploy db/schema.sql to the remote D1 database
-        required: false
-        default: false
-        type: boolean
 
 permissions:
   contents: read
-  deployments: write
 
 concurrency:
   group: campus-books-${{ github.workflow }}-${{ github.ref }}
@@ -23,7 +16,6 @@ concurrency:
 
 env:
   NODE_VERSION: '22'
-  CLOUDFLARE_PAGES_PROJECT: campus-books-pages
 
 jobs:
   validate:
@@ -108,40 +100,3 @@ jobs:
 
       - name: Check Git diff whitespace
         run: git diff --check
-
-  deploy:
-    name: Deploy to Cloudflare Pages
-    needs: validate
-    if: >-
-      github.ref == 'refs/heads/main'
-      && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    runs-on: ubuntu-latest
-    environment:
-      name: production
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v6
-
-      - name: Deploy Pages site
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
-          wranglerVersion: '4'
-          command: >-
-            pages deploy .
-            --project-name=${{ env.CLOUDFLARE_PAGES_PROJECT }}
-            --branch=main
-            --commit-hash=${{ github.sha }}
-
-      - name: Apply D1 schema when requested
-        if: >-
-          github.event_name == 'workflow_dispatch'
-          && inputs.run_d1_migration == true
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          wranglerVersion: '4'
-          command: d1 execute campus-books --remote --file=./db/schema.sql
