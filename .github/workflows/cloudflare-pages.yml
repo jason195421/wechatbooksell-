@@ -86,15 +86,25 @@ jobs:
           NODE
 
       - name: Check mirrored mini program files
-        shell: bash
         run: |
-          set -euo pipefail
-          cmp pages/index/index.js miniprogram/pages/index/index.js
-          cmp pages/index/index.wxml miniprogram/pages/index/index.wxml
-          cmp pages/index/index.wxss miniprogram/pages/index/index.wxss
-          cmp app.js miniprogram/app.js
-          cmp app.json miniprogram/app.json
-          cmp app.wxss miniprogram/app.wxss
+          node <<'NODE'
+          const fs = require('fs');
+          const pairs = [
+            ['pages/index/index.js', 'miniprogram/pages/index/index.js'],
+            ['pages/index/index.wxml', 'miniprogram/pages/index/index.wxml'],
+            ['pages/index/index.json', 'miniprogram/pages/index/index.json'],
+            ['app.js', 'miniprogram/app.js'],
+            ['app.json', 'miniprogram/app.json'],
+            ['app.wxss', 'miniprogram/app.wxss']
+          ];
+          const normalize = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n?/g, '\n');
+          for (const [source, mirror] of pairs) {
+            if (normalize(source) !== normalize(mirror)) {
+              throw new Error(`Mini program mirror differs: ${source} and ${mirror}`);
+            }
+            console.log(`Matched: ${source} and ${mirror}`);
+          }
+          NODE
 
       - name: Check Git diff whitespace
         run: git diff --check
@@ -103,8 +113,8 @@ jobs:
     name: Deploy to Cloudflare Pages
     needs: validate
     if: >-
-      github.event_name == 'push' && github.ref == 'refs/heads/main'
-      || github.event_name == 'workflow_dispatch'
+      github.ref == 'refs/heads/main'
+      && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     environment:
       name: production
@@ -135,4 +145,3 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: '4'
           command: d1 execute campus-books --remote --file=./db/schema.sql
-
