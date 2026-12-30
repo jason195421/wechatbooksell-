@@ -128,6 +128,6 @@ npm run d1:init
 npm run pages:deploy
 ```
 
-小程序已连接到 `https://wechatbooksell.pages.dev`，并通过 `/api/auth/wechat-login`、`/api/books`、`/api/uploads`、`/api/orders` 调用服务端。需要在微信公众平台将此域名加入 `request 合法域名`、`uploadFile 合法域名` 和 `downloadFile 合法域名`。上传图片调用 `/api/uploads` 并存入 R2，教材数据由 `GET /api/books` 和 `POST /api/books` 读写。
+小程序已连接到 `https://wechatbooksell.pages.dev`，并通过 `/api/auth/wechat-login`、`/api/books`、`/api/uploads`、`/api/orders` 调用服务端。请求 `/api/health` 可查看 `database`、`imageStorage`、`wechatLogin`、`wechatPay` 的配置状态。需要在微信公众平台将此域名加入 `request 合法域名`、`uploadFile 合法域名` 和 `downloadFile 合法域名`。上传图片调用 `/api/uploads` 并存入 R2，教材数据由 `GET /api/books` 和 `POST /api/books` 读写。
 
-支付接口已经接入微信支付 V3 的签名下单流程。正式启用前还需要配置 `WECHAT_PAY_ENABLED=true`、商户号、商户 API 证书序列号、商户私钥和支付回调地址。没有这些配置时，接口会返回明确的配置错误，客户端仍可使用模拟支付。
+支付接口已经接入微信支付 V3 的签名下单流程。正式启用前还需要配置 `WECHAT_PAY_ENABLED=true`、商户号、商户 API 证书序列号、商户私钥和支付回调地址。没有这些配置时，接口会返回明确的配置错误，客户端不会报告虚假的支付成功。

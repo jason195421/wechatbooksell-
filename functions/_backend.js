@@ -120,7 +120,24 @@ export async function createOrder(request, env) {
   return json({ orderId, payment });
 }
 
-export async function health() { return json({ ok: true, runtime: 'cloudflare-pages-functions' }); }
+export async function health(request, env) {
+  const payConfigured = env.WECHAT_PAY_ENABLED === 'true'
+    && !!env.WX_PAY_MCHID
+    && !!env.WX_PAY_SERIAL_NO
+    && !!env.WX_PAY_NOTIFY_URL
+    && !!env.WX_PAY_API_V3_KEY
+    && !!env.WX_PAY_PRIVATE_KEY;
+  return json({
+    ok: true,
+    runtime: 'cloudflare-pages-functions',
+    services: {
+      database: !!env.DB,
+      imageStorage: !!env.BOOKS_BUCKET,
+      wechatLogin: !!(env.WX_APPID && env.WX_APP_SECRET),
+      wechatPay: payConfigured
+    }
+  });
+}
 export async function options() { return empty(); }
 export function route(handler) {
   return async ({ request, env }) => {
